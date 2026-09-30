@@ -56,7 +56,8 @@
 ### 方式一：从 Releases 下载绿色免安装包（推荐）
 
 打开 [Releases 页面](https://github.com/yimeng007/auto-time/releases/latest)，
-下载 `自动校时-v1.4-绿色免安装版.zip`，**解压即用，无需安装**。
+下载 `AutoTime-v1.4-portable.zip`（显示名称「自动校时 v1.4 绿色免安装版」），
+**解压即用，无需安装**。
 解压后的目录结构：
 
 ```
