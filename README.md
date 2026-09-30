@@ -54,6 +54,9 @@
 > （约 67 MB，老系统最省事）或
 > [.NET Framework 4.8](https://go.microsoft.com/fwlink/?linkid=2088631)
 > （约 116 MB，Win7 需已装 SP1）。装完重启即可运行本程序。
+>
+> **已实测**：Windows 7 SP1 x64（.NET Framework 4.5.2）下启动、服务器自动切换、
+> 立即校准、开机自启（重启验证）、托盘最小化与退出均正常。
 
 ---
 
