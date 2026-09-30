@@ -48,6 +48,12 @@
 
 > 若要长期免授权自动校准，可用任务计划程序创建"最高权限"的登录触发任务来
 > 启动本程序；否则请在开机气泡提示后手动点一次「立即校准」完成授权。
+>
+> Win7 / 8.1 需自行安装运行时，微软官方离线安装包：
+> [.NET Framework 4.5.2](https://go.microsoft.com/fwlink/?LinkId=397708)
+> （约 67 MB，老系统最省事）或
+> [.NET Framework 4.8](https://go.microsoft.com/fwlink/?linkid=2088631)
+> （约 116 MB，Win7 需已装 SP1）。装完重启即可运行本程序。
 
 ---
 
