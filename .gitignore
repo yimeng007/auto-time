@@ -1,0 +1,28 @@
+# ---- 运行时生成的文件（随每个用户的环境而变，不应提交）----
+HYzdjs.ini
+HYzdjs.log
+*.log
+
+# ---- 构建产物 ----
+/src/自动校时.exe
+/src/*.pdb
+*.user
+
+# ---- Visual Studio / Rider / VS Code ----
+.vs/
+.idea/
+.vscode/
+bin/
+obj/
+*.suo
+*.userprefs
+
+# ---- Windows 系统文件 ----
+Thumbs.db
+desktop.ini
+$RECYCLE.BIN/
+
+# ---- 临时文件 ----
+*.tmp
+*.bak
+*~
