@@ -212,9 +212,10 @@
 
 ---
 
-## 版本历史
+## 版本与作者
 
-见 [CHANGELOG.md](CHANGELOG.md)。当前版本 **v1.4**。
+- 当前版本：**v1.4**，完整版本历史见 [CHANGELOG.md](CHANGELOG.md)。
+- 作者 / 维护者：[yimeng007](https://github.com/yimeng007)。
 
 ---
 
