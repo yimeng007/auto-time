@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>自动校时 · 离线演示</title>
+<style>
+  :root { --border:#8a8a8a; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body {
+    background:linear-gradient(160deg,#2f5c8f,#1d3a5c);
+    font-family:"Microsoft YaHei","Segoe UI",sans-serif;
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    min-height:100vh; padding:24px;
+  }
+  .window { width:482px; background:#f0f0f0; border:1px solid #5f5f5f;
+            box-shadow:0 10px 34px rgba(0,0,0,.5); }
+  .titlebar { height:30px; display:flex; align-items:center; justify-content:space-between;
+              background:linear-gradient(#fdfdfd,#e7e7e7); border-bottom:1px solid #d5d5d5; user-select:none; }
+  .title { font-size:12px; color:#1a1a1a; padding-left:8px; display:flex; align-items:center; gap:7px; }
+  .appicon { width:16px; height:16px; background:#1e6bb8; border-radius:3px; color:#fff;
+             font-size:11px; display:inline-flex; align-items:center; justify-content:center; }
+  .winbtns { display:flex; height:30px; }
+  .winbtns button { width:44px; border:none; background:transparent; font-size:12px; color:#222; cursor:pointer; }
+  .winbtns button:hover { background:#e2e2e2; }
+  .winbtns button.close:hover { background:#e81123; color:#fff; }
+  .content { padding:14px 16px 6px; }
+  .row { display:flex; align-items:center; margin-bottom:8px; }
+  .row > label { width:74px; font-size:12px; color:#222; flex:none; }
+  input[type=text], select {
+    font-family:inherit; font-size:12px; padding:3px 6px;
+    border:1px solid var(--border); background:#fff; color:#111;
+  }
+  input[type=text]:focus, select:focus { outline:1px solid #1e6bb8; }
+  .clock { flex:1; min-width:0; }
+  .btnrow { display:flex; gap:12px; margin:10px 0 12px 74px; }
+  button.winline {
+    font-family:inherit; font-size:12px; padding:5px 24px; color:#111;
+    background:linear-gradient(#ffffff,#f0f0f0); border:1px solid #707070;
+    border-radius:2px; cursor:pointer;
+  }
+  button.winline:hover  { border-color:#1e6bb8; background:linear-gradient(#eaf3fc,#dcecfa); }
+  button.winline:active { background:linear-gradient(#d5e8f8,#c4ddf3); }
+  button.winline:disabled { color:#9a9a9a; cursor:default; border-color:#b0b0b0; background:#f4f4f4; }
+  fieldset { border:1px solid #c9c9c9; padding:8px 12px 12px; margin-bottom:6px; }
+  legend { font-size:12px; color:#222; padding:0 5px; }
+  .optgrid { display:grid; grid-template-columns:1fr 1.15fr; row-gap:9px; column-gap:4px;
+             align-items:center; }
+  label.chk { display:flex; align-items:center; gap:6px; font-size:12px; color:#222; cursor:pointer; }
+  label.chk input { accent-color:#1e6bb8; }
+  .intervalrow { display:flex; align-items:center; gap:16px; margin-top:9px; }
+  .interval { display:flex; align-items:center; gap:6px; font-size:12px; color:#222;
+              transition:opacity .15s; }
+  .interval.off { opacity:.5; }
+  .interval input { width:58px; text-align:right; }
+  .interval input:disabled { background:#ececec; color:#9a9a9a; }
+  .hint { font-size:12px; color:#333; line-height:1.7; margin:4px 2px 8px; }
+  .statusbar { min-height:25px; background:#f0f0f0; border-top:1px solid #ddd;
+               display:flex; align-items:center; padding:3px 10px; font-size:12px; }
+  #status { color:#157f15; line-height:1.5; word-break:break-all; }
+  #status.busy { color:#555; }
+  #status.warn { color:#b34700; }
+  .footer { color:rgba(255,255,255,.78); font-size:11px; margin-top:14px; text-align:center; line-height:1.7; }
+</style>
+</head>
+<body>
+
+<div class="window">
+  <div class="titlebar">
+    <span class="title"><span class="appicon">🕐</span>自动校时</span>
+    <span class="winbtns">
+      <button type="button" title="最小化" onclick="note('已最小化到托盘(演示)')">—</button>
+      <button type="button" title="最大化" onclick="note('窗口尺寸固定(演示)')">□</button>
+      <button type="button" class="close" title="关闭" onclick="note('已最小化到托盘: 双击图标打开窗口, 右键图标退出(演示)')">✕</button>
+    </span>
+  </div>
+
+  <div class="content">
+    <div class="row">
+      <label for="local">本机时间:</label>
+      <input type="text" id="local" class="clock" readonly value="">
+    </div>
+    <div class="row">
+      <label for="std">标准时间:</label>
+      <input type="text" id="std" class="clock" readonly value="">
+    </div>
+
+    <div class="btnrow">
+      <button type="button" class="winline" id="btnCal" onclick="calibrate()">立即校准</button>
+      <button type="button" class="winline" id="btnGet" onclick="getTime()">获取时间</button>
+    </div>
+
+    <div class="row">
+      <label for="server">时间服务器:</label>
+      <select id="server" style="flex:1" onchange="note('已保存: 服务器=' + this.value)">
+        <option value="http://www.ntsc.ac.cn" selected>http://www.ntsc.ac.cn</option>
+        <option value="http://www.aliyun.com">http://www.aliyun.com</option>
+        <option value="http://www.baidu.com">http://www.baidu.com</option>
+        <option value="http://www.qq.com">http://www.qq.com</option>
+      </select>
+    </div>
+
+    <fieldset>
+      <legend>选项</legend>
+      <div class="optgrid">
+        <label class="chk"><input type="checkbox" id="autostart" onchange="saved()">开机自动启动</label>
+        <label class="chk"><input type="checkbox" id="autocal" checked onchange="saved()">启动后自动校准</label>
+        <label class="chk"><input type="checkbox" id="autoexit" onchange="saved()">校准后自动退出</label>
+        <label class="chk"><input type="checkbox" id="hide" onchange="saved()">启动时隐藏界面</label>
+      </div>
+      <div class="intervalrow">
+        <label class="chk"><input type="checkbox" id="intervalOn" onchange="toggleInterval()">定时校准</label>
+        <span class="interval off" id="intervalBox">间隔(分钟):
+          <input type="text" id="intervalMin" value="60" disabled onchange="saved()">
+        </span>
+      </div>
+    </fieldset>
+
+    <div class="hint">
+      说明: 选项改动即自动保存; 服务器连不上自动换下一个;<br>
+      校准需管理员, 失败会弹授权窗口
+    </div>
+  </div>
+
+  <div class="statusbar"><span id="status">已保存</span></div>
+</div>
+
+<div class="footer">
+  离线演示页 · 按 v1.4 主窗体 1:1 复刻 · 本页不联网不上传<br>
+  时间、各服务器往返/失败切换、校准结果均为本机模拟
+</div>
+
+<script>
+  var $ = function (id) { return document.getElementById(id); };
+  var drift = 1.638;              // 模拟本机相对标准时间的偏差（秒）
+  var TOLERANCE = 2;              // 容许误差秒
+  var busy = false;
+  var statusTimer = null;
+
+  function pad(n) { return (n < 10 ? "0" : "") + n; }
+
+  function fmt(ms) {
+    var d = new Date(ms);
+    return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()) +
+           " " + pad(d.getHours()) + ":" + pad(d.getMinutes()) + ":" + pad(d.getSeconds());
+  }
+
+  function tick() {
+    var now = Date.now();
+    $("local").value = fmt(now + drift * 1000);   // 本机时间 = 标准时间 + 偏差
+    $("std").value = fmt(now);                    // 标准时间（离线模拟基准）
+  }
+  setInterval(tick, 500);
+  tick();
+
+  function setStatus(text, cls) {
+    var el = $("status");
+    el.textContent = text;
+    el.className = cls || "";
+  }
+
+  function note(text) {                    // 提示后回到“已保存”
+    setStatus(text, "busy");
+    clearTimeout(statusTimer);
+    statusTimer = setTimeout(function () { setStatus("已保存"); }, 2600);
+  }
+
+  function saved() { note("已保存: " + currentOptions()); }
+
+  function currentOptions() {
+    return "开机自启=" + on($("autostart")) + " 自动校准=" + on($("autocal")) +
+           " 自动退出=" + on($("autoexit")) + " 启动隐藏=" + on($("hide")) +
+           " 定时校准=" + on($("intervalOn")) + "(" + $("intervalMin").value + "分)";
+  }
+  function on(cb) { return cb.checked ? "True" : "False"; }
+
+  function toggleInterval() {
+    var off = !$("intervalOn").checked;
+    $("intervalMin").disabled = off;
+    $("intervalBox").className = "interval" + (off ? " off" : "");
+    saved();
+  }
+
+  function setBusy(b) {
+    busy = b;
+    $("btnCal").disabled = b;
+    $("btnGet").disabled = b;
+  }
+
+  // 各服务器模拟参数：基础往返(ms) 与 失败概率（离线演示用）
+  var SERVERS = {
+    "http://www.ntsc.ac.cn": { rtt: 180, fail: 0.35 },
+    "http://www.aliyun.com": { rtt: 90,  fail: 0.20 },
+    "http://www.baidu.com":  { rtt: 55,  fail: 0.08 },
+    "http://www.qq.com":     { rtt: 70,  fail: 0.10 }
+  };
+
+  // 按选定服务器开始尝试，失败则自动切换下一个（与真实程序一致）；
+  // 每次测量值 = 本机偏差 + 随机抖动，往返 = 基础值 ± 抖动，因此每源每次都不同
+  function measureChain(done) {
+    var keys = Object.keys(SERVERS);
+    var idx = keys.indexOf($("server").value);
+    if (idx < 0) idx = 0;
+    var attempts = 0;
+    function tryNext() {
+      var name = keys[idx % keys.length];
+      attempts++;
+      if (Math.random() < SERVERS[name].fail) {
+        setStatus("服务器 " + name + " 失败(连接超时), 自动切换下一个", "warn");
+        idx++;
+        if (attempts >= keys.length) { done({ ok: false }); return; }
+        setTimeout(tryNext, 550);
+        return;
+      }
+      var rtt = Math.max(20, Math.round(SERVERS[name].rtt + (Math.random() * 30 - 10)));
+      var err = drift + (Math.random() * 0.14 - 0.07);
+      done({ ok: true, server: name, rtt: rtt, err: err });
+    }
+    setTimeout(tryNext, 500);
+  }
+
+  function getTime() {
+    if (busy) return;
+    setBusy(true);
+    setStatus("正在获取网络时间...", "busy");
+    measureChain(function (r) {
+      setBusy(false);
+      if (!r.ok) { setStatus("校准失败: 全部服务器失败(连接超时)", "warn"); return; }
+      note("已获取: 服务器=" + r.server + " 往返=" + r.rtt + "ms 误差=" +
+           (r.err >= 0 ? "+" : "") + r.err.toFixed(3) + "秒");
+    });
+  }
+
+  function calibrate() {
+    if (busy) return;
+    setBusy(true);
+    setStatus("正在校准...", "busy");
+    measureChain(function (r) {
+      setBusy(false);
+      if (!r.ok) { setStatus("校准失败: 全部服务器失败(连接超时)", "warn"); return; }
+      if (Math.abs(r.err) > TOLERANCE) {
+        drift = Math.random() * 0.06 - 0.03;      // 校准后残余极小偏差
+        tick();
+        note("已校准系统时间(服务器=" + r.server + " 往返=" + r.rtt +
+             "ms, 写后读回校验通过)");
+      } else {
+        note("误差在容许范围内(≤" + TOLERANCE + "秒), 未调整");
+      }
+    });
+  }
+</script>
+</body>
+</html>
